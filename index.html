@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>止めるじゃんけんゲーム</title>
+
+<style>
+
+body{
+    text-align:center;
+    background:#eef7ff;
+    font-family:sans-serif;
+}
+
+h1{
+    margin-top:20px;
+}
+
+.container{
+    display:flex;
+    justify-content:space-around;
+    margin-top:40px;
+}
+
+.player{
+    width:40%;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 0 10px gray;
+    transition:0.3s;
+}
+
+.hand{
+    font-size:100px;
+    margin:20px;
+}
+
+button{
+    font-size:30px;
+    padding:15px 40px;
+    border:none;
+    border-radius:10px;
+    background:#4CAF50;
+    color:white;
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+.winner{
+    background:gold !important;
+}
+
+.result{
+    font-size:40px;
+    margin-top:30px;
+}
+
+.resetButton{
+    margin-top:30px;
+    background:#2196F3;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>止めるじゃんけんゲーム</h1>
+
+<div class="container">
+
+<div class="player" id="leftPlayer">
+
+    <h2>左プレイヤー</h2>
+
+    <div class="hand" id="leftHand">✊</div>
+
+    <button onclick="stopLeft()">
+        ストップ！
+    </button>
+
+</div>
+
+<div class="player" id="rightPlayer">
+
+    <h2>右プレイヤー</h2>
+
+    <div class="hand" id="rightHand">✊</div>
+
+    <button onclick="stopRight()">
+        ストップ！
+    </button>
+
+</div>
+
+</div>
+
+<div class="result" id="result"></div>
+
+<button class="resetButton" onclick="resetGame()">
+リセット
+</button>
+
+<script>
+
+const hands = ["✊","✌️","✋"];
+
+let leftIndex = 0;
+let rightIndex = 0;
+
+let leftStopped = false;
+let rightStopped = false;
+
+// 左の手をランダム変化
+setInterval(()=>{
+
+    if(!leftStopped){
+
+        leftIndex = Math.floor(Math.random()*3);
+
+        leftHand.textContent = hands[leftIndex];
+    }
+
+},100);
+
+// 右の手をランダム変化
+setInterval(()=>{
+
+    if(!rightStopped){
+
+        rightIndex = Math.floor(Math.random()*3);
+
+        rightHand.textContent = hands[rightIndex];
+    }
+
+},100);
+
+// 左ストップ
+function stopLeft(){
+
+    leftStopped = true;
+
+    checkResult();
+}
+
+// 右ストップ
+function stopRight(){
+
+    rightStopped = true;
+
+    checkResult();
+}
+
+// 勝敗判定
+function checkResult(){
+
+    if(leftStopped && rightStopped){
+
+        // あいこ
+        if(leftIndex === rightIndex){
+
+            result.textContent = "あいこ！";
+
+            playDrawSound();
+        }
+
+        // 左勝ち
+        else if(
+            (leftIndex===0 && rightIndex===1) ||
+            (leftIndex===1 && rightIndex===2) ||
+            (leftIndex===2 && rightIndex===0)
+        ){
+
+            result.textContent = "左の勝ち！";
+
+            leftPlayer.classList.add("winner");
+
+            playWinSound();
+        }
+
+        // 左負け
+        else{
+
+            result.textContent = "左の負け！";
+
+            rightPlayer.classList.add("winner");
+
+            playLoseSound();
+        }
+    }
+}
+
+// 勝ち音（パパーン！）
+function playWinSound(){
+
+    const audioCtx = new AudioContext();
+
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    oscillator.type = "triangle";
+
+    oscillator.frequency.setValueAtTime(
+        523,
+        audioCtx.currentTime
+    );
+
+    oscillator.frequency.setValueAtTime(
+        659,
+        audioCtx.currentTime + 0.1
+    );
+
+    oscillator.frequency.setValueAtTime(
+        784,
+        audioCtx.currentTime + 0.2
+    );
+
+    gainNode.gain.setValueAtTime(
+        0.2,
+        audioCtx.currentTime
+    );
+
+    oscillator.start();
+
+    oscillator.stop(audioCtx.currentTime + 0.4);
+}
+
+// 負け音（ガガーン…）
+function playLoseSound(){
+
+    const audioCtx = new AudioContext();
+
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    oscillator.type = "sawtooth";
+
+    oscillator.frequency.setValueAtTime(
+        300,
+        audioCtx.currentTime
+    );
+
+    oscillator.frequency.exponentialRampToValueAtTime(
+        80,
+        audioCtx.currentTime + 0.5
+    );
+
+    gainNode.gain.setValueAtTime(
+        0.2,
+        audioCtx.currentTime
+    );
+
+    oscillator.start();
+
+    oscillator.stop(audioCtx.currentTime + 0.5);
+}
+
+// あいこ音（ポン！）
+function playDrawSound(){
+
+    const audioCtx = new AudioContext();
+
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    oscillator.type = "square";
+
+    oscillator.frequency.value = 440;
+
+    gainNode.gain.setValueAtTime(
+        0.1,
+        audioCtx.currentTime
+    );
+
+    oscillator.start();
+
+    oscillator.stop(audioCtx.currentTime + 0.1);
+}
+
+// リセット
+function resetGame(){
+
+    leftStopped = false;
+    rightStopped = false;
+
+    leftPlayer.classList.remove("winner");
+    rightPlayer.classList.remove("winner");
+
+    result.textContent = "";
+}
+
+</script>
+
+</body>
+</html>
